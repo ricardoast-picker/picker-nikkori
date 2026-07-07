@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Picker × Nikkori — Intro Meeting</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: hsl(212 100% 97%); --card: hsl(0 0% 100%); --border: hsl(214 33% 91%);
+      --text: hsl(229 35% 16%); --sub: hsl(222 18% 38%); --muted: hsl(216 30% 60%);
+      --celeste: hsl(193 100% 45%); --celeste-dim: hsl(193 100% 45% / .12); --celeste-mid: hsl(193 100% 45% / .3);
+      --green: hsl(162 100% 36%); --green-dim: hsl(162 100% 44% / .12); --green-mid: hsl(162 100% 44% / .3); --green-text: hsl(162 100% 28%);
+      --amber: hsl(43 100% 45%); --amber-bg: hsl(43 100% 67% / .15); --amber-mid: hsl(43 100% 45% / .3);
+      --red: hsl(346 100% 45%); --red-bg: hsl(346 100% 63% / .1); --red-mid: hsl(346 100% 45% / .25);
+    }
+    html, body { height: 100%; background: var(--bg); font-family: 'Montserrat', sans-serif; color: var(--text); overflow: hidden; }
+    #deck { width: 100vw; height: 100vh; position: relative; }
+    .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 44px 68px; opacity: 0; transform: translateX(36px); transition: opacity .4s cubic-bezier(.4,0,.2,1), transform .4s cubic-bezier(.4,0,.2,1); pointer-events: none; overflow: hidden; background: var(--bg); }
+    .slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
+    .slide.exit { opacity: 0; transform: translateX(-36px); }
+
+    #nav { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; z-index: 100; }
+    .nav-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; box-shadow: 0 1px 4px hsl(229 35% 16% / .08); }
+    .nav-btn:hover { border-color: var(--celeste); color: var(--celeste); }
+    .nav-btn:disabled { opacity: .35; cursor: default; }
+    .nav-btn svg { width: 15px; height: 15px; }
+    #indicators { display: flex; gap: 6px; align-items: center; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); transition: all .25s; cursor: pointer; }
+    .dot.on { background: var(--celeste); width: 22px; border-radius: 3px; }
+    #slide-num { position: fixed; top: 22px; right: 28px; font-size: 11px; color: var(--muted); letter-spacing: .05em; font-weight: 600; }
+
+    .content { position: relative; z-index: 1; width: 100%; max-width: 1080px; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; padding: 4px 12px; border-radius: 4px; margin-bottom: 16px; }
+    .tag.blue  { color: var(--celeste); border: 1px solid var(--celeste-mid); background: var(--celeste-dim); }
+    .tag.green { color: var(--green-text); border: 1px solid var(--green-mid); background: var(--green-dim); }
+    .tag.amber { color: var(--amber); border: 1px solid var(--amber-mid); background: var(--amber-bg); }
+    .tag.red   { color: var(--red); border: 1px solid var(--red-mid); background: var(--red-bg); }
+
+    h1 { font-size: clamp(28px, 3.8vw, 50px); font-weight: 800; line-height: 1.07; }
+    h2 { font-size: clamp(16px, 2.2vw, 28px); font-weight: 700; line-height: 1.2; }
+    h3 { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px; box-shadow: 0 1px 6px hsl(229 35% 16% / .05); }
+    .card-green  { background: var(--green-dim); border: 1px solid var(--green-mid); border-radius: 14px; padding: 16px 20px; }
+    .card-amber  { background: var(--amber-bg); border: 1px solid var(--amber-mid); border-radius: 14px; padding: 16px 20px; }
+    .card-red    { background: var(--red-bg); border: 1px solid var(--red-mid); border-radius: 14px; padding: 16px 20px; }
+    .card-celeste{ background: var(--celeste-dim); border: 1px solid var(--celeste-mid); border-radius: 14px; padding: 16px 20px; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; width: 100%; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
+
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .stat .val { font-size: clamp(18px, 2.4vw, 32px); font-weight: 800; }
+    .stat .val.g { color: var(--green-text); } .stat .val.b { color: var(--celeste); } .stat .val.a { color: var(--amber); } .stat .val.r { color: var(--red); }
+    .stat .lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-top: 2px; }
+    .stat .desc { font-size: 12px; color: var(--sub); margin-top: 3px; }
+
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+    .pill.g { background: var(--green-dim); color: var(--green-text); border: 1px solid var(--green-mid); }
+    .pill.b { background: var(--celeste-dim); color: var(--celeste); border: 1px solid var(--celeste-mid); }
+    .pill.a { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-mid); }
+    .pill.r { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-mid); }
+
+    .row-list { display: flex; flex-direction: column; gap: 8px; }
+    .row-item { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; font-weight: 500; color: var(--sub); line-height: 1.5; }
+    .row-dot { min-width: 7px; height: 7px; border-radius: 50%; background: var(--celeste); margin-top: 6px; flex-shrink: 0; }
+    .row-dot.g { background: var(--green); } .row-dot.a { background: var(--amber); } .row-dot.r { background: var(--red); }
+
+    .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; display: flex; gap: 10px; align-items: flex-start; }
+    .q-num { min-width: 22px; height: 22px; border-radius: 50%; background: var(--celeste-dim); border: 1px solid var(--celeste-mid); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: var(--celeste); flex-shrink: 0; }
+    .q-num.crit { background: var(--amber-bg); border-color: var(--amber-mid); color: var(--amber); }
+    .q-text { font-size: 13px; font-weight: 500; color: var(--sub); line-height: 1.45; }
+    .q-text strong { color: var(--text); font-weight: 700; }
+
+    .speech-block { background: var(--text); color: white; border-radius: 12px; padding: 14px 18px; font-size: 13px; font-weight: 500; line-height: 1.6; font-style: italic; }
+    .speech-block .attr { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 8px; font-style: normal; text-transform: uppercase; letter-spacing: .08em; }
+
+    .section-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--celeste); margin-bottom: 8px; }
+    .divider { height: 1px; background: var(--border); margin: 10px 0; }
+
+    /* Slide 3 — preguntas */
+    .slide-s3 { overflow-y: auto; justify-content: flex-start; padding-top: 32px; padding-bottom: 60px; }
+  </style>
+</head>
+<body>
+<div id="deck">
+
+  <!-- ════════════════════════════════════
+       SLIDE 1 — COVER
+  ════════════════════════════════════ -->
+  <div class="slide active" id="s1">
+    <div class="content">
+      <div class="tag blue">Intro Meeting · 7 Jul 2026 · México</div>
+      <h1 style="margin-bottom:10px;">Grupo Nikkori<br><span style="color:var(--celeste);">Japanese Cuisine</span></h1>
+      <p style="font-size:16px; color:var(--sub); font-weight:500; margin-bottom:32px;">Cadena de restaurantes japoneses · 20+ sucursales · 10+ ciudades MX · modelo franquicias</p>
+
+      <div class="grid3" style="margin-bottom:24px;">
+        <div class="stat">
+          <div class="val b">20+</div>
+          <div class="lbl">Sucursales identificadas</div>
+          <div class="desc">MTY base + expansión nacional</div>
+        </div>
+        <div class="stat">
+          <div class="val a">10+</div>
+          <div class="lbl">Ciudades activas</div>
+          <div class="desc">MTY · CUN · QRO · HMO · TRC · CDVIC · REY · MID · VH · PDC</div>
+        </div>
+        <div class="stat">
+          <div class="val g">Alta</div>
+          <div class="lbl">Señal de fit ICP</div>
+          <div class="desc">Multi-ciudad · franquicias · rol "plataformas" activo</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="section-label">Contactos en la sesión</div>
+          <div class="row-list">
+            <div class="row-item"><div class="row-dot b"></div><div><strong>Lupita</strong> — lupita@gruponikkori.com.mx · Operaciones / Comercial (hipótesis)</div></div>
+            <div class="row-item"><div class="row-dot b"></div><div><strong>Plataformas</strong> — plataformas@gruponikkori.com.mx · <span style="color:var(--celeste); font-weight:700;">Responsable de plataformas digitales de delivery ← contacto clave</span></div></div>
+          </div>
+        </div>
+        <div class="card-green">
+          <div class="section-label">Objetivo de la sesión</div>
+          <div class="row-list">
+            <div class="row-item"><div class="row-dot g"></div><div>Validar volumen real de envíos/mes y modelo de delivery actual</div></div>
+            <div class="row-item"><div class="row-dot g"></div><div>Entender quién gestiona qué: ¿delivery por franquicia o desde corporativo?</div></div>
+            <div class="row-item"><div class="row-dot g"></div><div>Confirmar el pain: ¿dependen 100% de marketplaces o tienen flota propia?</div></div>
+            <div class="row-item"><div class="row-dot g"></div><div>Identificar al Economic Buyer y el proceso de decisión</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SLIDE 2 — RESEARCH
+  ════════════════════════════════════ -->
+  <div class="slide" id="s2">
+    <div class="content">
+      <div class="tag amber">Research · Lo que sabemos antes de entrar</div>
+      <h2 style="margin-bottom:20px;">Operación detectada · Pain probable · Qué confirmar</h2>
+
+      <div class="grid2" style="margin-bottom:14px;">
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card">
+            <div class="section-label">🏢 La empresa</div>
+            <div class="row-list">
+              <div class="row-item"><div class="row-dot b"></div><div><strong>Grupo Nikkori</strong> — Japanese Cuisine, fundada en Monterrey</div></div>
+              <div class="row-item"><div class="row-dot b"></div><div>Modelo <strong>franquicias</strong> + locales propios · expansión activa</div></div>
+              <div class="row-item"><div class="row-dot b"></div><div>Formatos: restaurante · buffet All You Can · catering</div></div>
+              <div class="row-item"><div class="row-dot b"></div><div>Ticket promedio: <strong>alto</strong> (sushi rolls, pokes, japonés premium)</div></div>
+              <div class="row-item"><div class="row-dot b"></div><div>Menús digitales QR en todas las sucursales — digitalmente maduros</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-label">📍 Presencia confirmada (sitemap nikkori.mx)</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">
+              <span class="pill b">Monterrey (base)</span>
+              <span class="pill b">Valle</span>
+              <span class="pill b">Cumbres</span>
+              <span class="pill b">Antia</span>
+              <span class="pill b">San Jerónimo</span>
+              <span class="pill b">Lindavista</span>
+              <span class="pill b">Arcadia</span>
+              <span class="pill b">Galerías</span>
+              <span class="pill b">Citadel</span>
+              <span class="pill b">Fashion Drive</span>
+              <span class="pill b">UDEM</span>
+              <span class="pill b">TEC MTY</span>
+              <span class="pill b">Cancún</span>
+              <span class="pill b">Playa del Carmen</span>
+              <span class="pill b">Querétaro</span>
+              <span class="pill b">Hermosillo</span>
+              <span class="pill b">Torreón</span>
+              <span class="pill b">Reynosa</span>
+              <span class="pill b">Cd. Victoria</span>
+              <span class="pill b">Ramos Arizpe</span>
+              <span class="pill b">Piedras Negras</span>
+              <span class="pill b">Mérida</span>
+              <span class="pill b">Villahermosa</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card-red">
+            <div class="section-label">🔴 Pain probable</div>
+            <div class="row-list">
+              <div class="row-item"><div class="row-dot r"></div><div><strong>Dependencia de marketplaces</strong> (Rappi, Uber Eats, DiDi Food) con comisión del 25–30% — sin canal propio</div></div>
+              <div class="row-item"><div class="row-dot r"></div><div><strong>Operación fragmentada</strong>: cada franquicia maneja su delivery de forma independiente — sin visibilidad corporativa</div></div>
+              <div class="row-item"><div class="row-dot r"></div><div><strong>Sin orquestación</strong>: no hay herramienta que integre múltiples carriers + flota propia en un solo panel</div></div>
+              <div class="row-item"><div class="row-dot r"></div><div><strong>Escalabilidad</strong>: expansión a nuevas ciudades sin estandarizar el modelo de delivery</div></div>
+            </div>
+          </div>
+
+          <div class="card-amber">
+            <div class="section-label">⚡ La señal más importante</div>
+            <p style="font-size:14px; color:var(--sub); line-height:1.55;">El email <strong style="color:var(--text);">plataformas@gruponikkori.com.mx</strong> confirma que tienen un rol dedicado a gestionar plataformas digitales. Esto significa que ya están activos en delivery digital y sienten el dolor de operarlo. <strong style="color:var(--amber);">No hay que convencerlos de que el delivery importa — ya lo saben.</strong></p>
+          </div>
+
+          <div class="card-celeste">
+            <div class="section-label">✅ Por qué Picker encaja</div>
+            <div class="row-list">
+              <div class="row-item"><div class="row-dot b"></div><div>Orquestador multi-carrier: un panel para todas las sucursales y todos los carriers</div></div>
+              <div class="row-item"><div class="row-dot b"></div><div>Canal propio: el cliente pide a Nikkori directamente, sin comisión del marketplace</div></div>
+              <div class="row-item"><div class="row-dot b"></div><div>Dashboard corporativo: visibilidad de las 20+ sucursales en tiempo real</div></div>
+              <div class="row-item"><div class="row-dot b"></div><div>Escala: activar nuevas ciudades sin fricción operativa adicional</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SLIDE 3 — GUÍA DE SESIÓN + PREGUNTAS
+  ════════════════════════════════════ -->
+  <div class="slide slide-s3" id="s3">
+    <div class="content">
+      <div class="tag blue" style="margin-bottom:12px;">Guía de Sesión · Intro Meeting</div>
+      <h2 style="margin-bottom:16px;">Script completo · Preguntas por bloque</h2>
+
+      <div class="grid4" style="align-items:start;">
+
+        <!-- COL 1: Apertura + Bloque A -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="speech-block">
+            "Gracias por su tiempo. Para entender cómo Picker puede ayudarles, necesito conocer cómo operan hoy su delivery. ¿Me pueden contar cómo llega un pedido desde que el cliente lo hace hasta que llega a su puerta?"
+            <div class="attr">Apertura · 2 min</div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-label">Bloque A — Operación</div>
+
+          <div class="q-card"><div class="q-num">1</div><div class="q-text"><strong>¿Por qué canales venden?</strong> App propia, Rappi, Uber Eats, DiDi, WhatsApp, web</div></div>
+          <div class="q-card"><div class="q-num">2</div><div class="q-text">¿Qué <strong>% del volumen</strong> va por cada canal?</div></div>
+          <div class="q-card"><div class="q-num crit">3</div><div class="q-text"><strong>¿Cuántas sucursales</strong> tienen delivery activo hoy?</div></div>
+          <div class="q-card"><div class="q-num crit" style="background:var(--amber-bg);border-color:var(--amber-mid);color:var(--amber);">4</div><div class="q-text"><strong>¿Cuántos envíos/mes</strong> en total? ¿Por sucursal? ← crítico para MRR</div></div>
+          <div class="q-card"><div class="q-num">5</div><div class="q-text">¿Cómo envían hoy? ¿<strong>Flota propia, Rappi, Uber, DiDi</strong>, otra?</div></div>
+          <div class="q-card"><div class="q-num">6</div><div class="q-text">¿Distancia promedio de entrega? ¿% de pedidos a más de 5km?</div></div>
+          <div class="q-card"><div class="q-num">7</div><div class="q-text">¿Tiempo promesa de entrega? ¿Lo cumplen? ¿Lo miden?</div></div>
+          <div class="q-card"><div class="q-num">8</div><div class="q-text">¿Tienen transferencias entre sucursales? ¿Rutas multi-parada?</div></div>
+          <div class="q-card"><div class="q-num">9</div><div class="q-text">¿Qué plataforma usan para gestionar pedidos/logística? ¿Tienen tracking?</div></div>
+          <div class="q-card"><div class="q-num">10</div><div class="q-text">¿El despacho es manual? ¿Quién asigna al repartidor?</div></div>
+          <div class="q-card"><div class="q-num crit" style="background:var(--amber-bg);border-color:var(--amber-mid);color:var(--amber);">11</div><div class="q-text"><strong>¿Ticket promedio</strong> de un pedido de delivery?</div></div>
+          <div class="q-card"><div class="q-num crit" style="background:var(--amber-bg);border-color:var(--amber-mid);color:var(--amber);">12</div><div class="q-text"><strong>¿Medios de cobro?</strong> % efectivo / tarjeta / link. ¿Cobran por delivery al cliente?</div></div>
+          <div class="q-card"><div class="q-num">13</div><div class="q-text">¿Tienen métricas de delivery hoy? ¿Qué miden?</div></div>
+        </div>
+
+        <!-- COL 2: Bloque B + Específico Nikkori -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="section-label">Bloque B — Economics</div>
+
+          <div class="q-card"><div class="q-num">14</div><div class="q-text">¿Cuántos repartidores tienen? ¿Son de nómina o externos?</div></div>
+          <div class="q-card"><div class="q-num crit" style="background:var(--amber-bg);border-color:var(--amber-mid);color:var(--amber);">15</div><div class="q-text"><strong>¿Cuánto pagan por envío</strong> a Rappi/Uber? ¿O cuánto es el salario mensual de los propios? ← crítico para BC</div></div>
+          <div class="q-card"><div class="q-num">16</div><div class="q-text">¿Cobran cargo al cliente final por envío? ¿Cuánto?</div></div>
+          <div class="q-card"><div class="q-num">17</div><div class="q-text">¿Tienen equipo de atención al cliente/call center para pedidos? ¿Cuánta gente?</div></div>
+          <div class="q-card"><div class="q-num">18</div><div class="q-text">¿Otros costos? (seguros, software logístico, combustible)</div></div>
+
+          <div class="divider"></div>
+          <div class="section-label">Bloque E — Específico Nikkori</div>
+
+          <div class="q-card" style="border-color:var(--celeste-mid); background:var(--celeste-dim);"><div class="q-num">N1</div><div class="q-text"><strong>¿El delivery lo gestiona corporativo o cada franquiciante?</strong> ¿Cómo se coordina?</div></div>
+          <div class="q-card" style="border-color:var(--celeste-mid); background:var(--celeste-dim);"><div class="q-num">N2</div><div class="q-text">¿El rol "plataformas" gestiona qué exactamente? ¿Rappi/Uber, app propia, o algo más?</div></div>
+          <div class="q-card" style="border-color:var(--celeste-mid); background:var(--celeste-dim);"><div class="q-num">N3</div><div class="q-text">¿Tienen o están evaluando una <strong>app o canal propio</strong> de delivery (sin marketplace)?</div></div>
+          <div class="q-card" style="border-color:var(--celeste-mid); background:var(--celeste-dim);"><div class="q-num">N4</div><div class="q-text">¿Cómo manejan el delivery en el <strong>modelo buffet</strong>? ¿Tienen delivery de buffet?</div></div>
+          <div class="q-card" style="border-color:var(--celeste-mid); background:var(--celeste-dim);"><div class="q-num">N5</div><div class="q-text">¿La expansión a nuevas ciudades incluye delivery desde el día 1 o se agrega después?</div></div>
+          <div class="q-card" style="border-color:var(--celeste-mid); background:var(--celeste-dim);"><div class="q-num">N6</div><div class="q-text">¿Rappi/Uber les da visibilidad individual por sucursal o solo el total? ¿Pueden comparar performance entre locales?</div></div>
+        </div>
+
+        <!-- COL 3: Bloque C + D -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="section-label">Bloque C — Dolor y Visión</div>
+
+          <div class="q-card"><div class="q-num">19</div><div class="q-text"><strong>¿Cuáles son sus 2–3 retos principales</strong> en delivery hoy? ¿Cómo impactan en los resultados?</div></div>
+          <div class="q-card"><div class="q-num">20</div><div class="q-text">Si pudieras cambiar algo de cómo operan el delivery hoy, ¿qué sería lo primero?</div></div>
+          <div class="q-card"><div class="q-num">21</div><div class="q-text">¿Cómo se alinea mejorar el delivery con los objetivos de dirección para este año?</div></div>
+
+          <div class="divider"></div>
+          <div class="section-label">Bloque D — Decisión e Integración</div>
+
+          <div class="q-card"><div class="q-num">22</div><div class="q-text">¿Qué criterio es el más importante para elegir un nuevo proveedor de logística?</div></div>
+          <div class="q-card"><div class="q-num">23</div><div class="q-text">¿A quién más deberíamos incluir para avanzar? ¿Hay alguien en IT o dirección?</div></div>
+          <div class="q-card"><div class="q-num">24</div><div class="q-text">¿Cómo es el proceso para dar de alta un nuevo proveedor? ¿Tiempos e involucrados?</div></div>
+          <div class="q-card"><div class="q-num">25</div><div class="q-text">¿La integración técnica la haría IT interno o externo? ¿Tienen presupuesto asignado?</div></div>
+
+          <div class="divider"></div>
+          <div class="section-label">Checklist de salida</div>
+          <div class="card" style="padding:12px 14px;">
+            <div class="row-list">
+              <div class="row-item"><div class="row-dot g"></div><div>✓ Volumen de envíos/mes confirmado (Q4)</div></div>
+              <div class="row-item"><div class="row-dot g"></div><div>✓ Costo por envío o nómina confirmado (Q15)</div></div>
+              <div class="row-item"><div class="row-dot g"></div><div>✓ Modelo gestión: corporativo vs. franquicia (N1)</div></div>
+              <div class="row-item"><div class="row-dot g"></div><div>✓ Economic Buyer identificado (Q23)</div></div>
+              <div class="row-item"><div class="row-dot g"></div><div>✓ Siguiente paso agendado en la misma llamada</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COL 4: Speech demo + cierre + objecionario -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="speech-block">
+            "Lo que Picker hace es conectar todos sus carriers — Rappi, Uber, flota propia — en un solo panel. Cada pedido va al carrier más rápido y barato según la zona. Sin cambiar cómo trabajan hoy, solo agregando inteligencia encima."
+            <div class="attr">Speech de valor · Usar después de escuchar el pain</div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-label">Objecionario</div>
+
+          <div class="q-card" style="background:var(--amber-bg); border-color:var(--amber-mid);">
+            <div class="q-num" style="background:var(--amber-bg);border-color:var(--amber-mid);color:var(--amber);">!</div>
+            <div class="q-text"><strong>"Ya usamos Rappi/Uber, ¿para qué cambiar?"</strong><br>→ Picker no reemplaza a Rappi — los orquesta. El pedido que no puede tomar Rappi en ese momento lo toma Uber, todo automático.</div>
+          </div>
+          <div class="q-card" style="background:var(--amber-bg); border-color:var(--amber-mid);">
+            <div class="q-num" style="background:var(--amber-bg);border-color:var(--amber-mid);color:var(--amber);">!</div>
+            <div class="q-text"><strong>"Cada franquicia decide su delivery"</strong><br>→ Exacto — por eso Picker funciona: cada franquicia sigue decidiendo, pero corporativo tiene visibilidad total.</div>
+          </div>
+          <div class="q-card" style="background:var(--amber-bg); border-color:var(--amber-mid);">
+            <div class="q-num" style="background:var(--amber-bg);border-color:var(--amber-mid);color:var(--amber);">!</div>
+            <div class="q-text"><strong>"¿Cuánto cuesta?"</strong><br>→ El fee es por envío realizado, MX $7 USD. Sin mensualidad fija. Solo pagas cuando opera.</div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="speech-block">
+            "¿Qué les parece si la próxima semana hacemos una sesión de 30 minutos donde les muestro el panel en vivo con un caso de restaurante similar? Sin compromiso — solo para que vean cómo quedaría en su operación."
+            <div class="attr">Cierre de sesión · Siempre buscar siguiente paso agendado</div>
+          </div>
+
+          <div class="card-green" style="margin-top:4px;">
+            <div class="section-label">Fee Picker MX</div>
+            <div style="font-size:22px; font-weight:800; color:var(--green-text); margin-bottom:4px;">$7 USD / envío</div>
+            <div style="font-size:13px; color:var(--sub);">Sin mensualidad · Sin mínimo de volumen · Tarifas fijas</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- Navigation -->
+<div id="nav">
+  <button class="nav-btn" onclick="prev()" id="btn-prev" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div id="indicators">
+    <div class="dot on" onclick="goTo(0)"></div>
+    <div class="dot" onclick="goTo(1)"></div>
+    <div class="dot" onclick="goTo(2)"></div>
+  </div>
+  <button class="nav-btn" onclick="next()" id="btn-next">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+</div>
+<div id="slide-num">1 / 3</div>
+
+<script>
+  let current = 0;
+  const total = 3;
+  function goTo(n) {
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+    setTimeout(() => slides[current].classList.remove('exit'), 400);
+    dots[current].classList.remove('on');
+    current = n;
+    slides[current].classList.add('active');
+    dots[current].classList.add('on');
+    document.getElementById('slide-num').textContent = `${current + 1} / ${total}`;
+    document.getElementById('btn-prev').disabled = current === 0;
+    document.getElementById('btn-next').disabled = current === total - 1;
+  }
+  function next() { if (current < total - 1) goTo(current + 1); }
+  function prev() { if (current > 0) goTo(current - 1); }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+</script>
+</body>
+</html>
