@@ -81,8 +81,22 @@
     .section-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--celeste); margin-bottom: 8px; }
     .divider { height: 1px; background: var(--border); margin: 10px 0; }
 
-    /* Slide 3 — preguntas */
-    .slide-s3 { overflow-y: auto; justify-content: flex-start; padding-top: 32px; padding-bottom: 60px; }
+    /* Slide 3 — preguntas compacto: todo visible sin scroll */
+    .slide-s3 { overflow: hidden; justify-content: flex-start; padding-top: 18px; padding-bottom: 50px; }
+    .s3 h2 { font-size: 15px !important; margin-bottom: 10px !important; }
+    .s3 .tag { margin-bottom: 8px !important; }
+    .s3 .grid4 { gap: 7px !important; }
+    .s3 .q-card { padding: 4px 9px !important; gap: 7px !important; }
+    .s3 .q-text { font-size: 10.5px !important; line-height: 1.3 !important; }
+    .s3 .q-num { min-width: 18px !important; height: 18px !important; font-size: 9px !important; }
+    .s3 .section-label { font-size: 9px !important; margin-bottom: 3px !important; }
+    .s3 .speech-block { padding: 8px 12px !important; font-size: 10px !important; line-height: 1.4 !important; }
+    .s3 .speech-block .attr { font-size: 9px !important; margin-top: 4px !important; }
+    .s3 .divider { margin: 3px 0 !important; }
+    .s3 .card { padding: 8px 10px !important; }
+    .s3 .card-green { padding: 8px 10px !important; }
+    .s3 .row-item { font-size: 10.5px !important; line-height: 1.3 !important; }
+    .s3 .row-dot { margin-top: 4px !important; }
   </style>
 </head>
 <body>
@@ -223,7 +237,7 @@
   <!-- ════════════════════════════════════
        SLIDE 3 — GUÍA DE SESIÓN + PREGUNTAS
   ════════════════════════════════════ -->
-  <div class="slide slide-s3" id="s3">
+  <div class="slide slide-s3 s3" id="s3">
     <div class="content">
       <div class="tag blue" style="margin-bottom:12px;">Guía de Sesión · Intro Meeting</div>
       <h2 style="margin-bottom:16px;">Script completo · Preguntas por bloque</h2>
@@ -231,7 +245,7 @@
       <div class="grid4" style="align-items:start;">
 
         <!-- COL 1: Apertura + Bloque A -->
-        <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; flex-direction:column; gap:3px;">
           <div class="speech-block">
             "Gracias por su tiempo. Para entender cómo Picker puede ayudarles, necesito conocer cómo operan hoy su delivery. ¿Me pueden contar cómo llega un pedido desde que el cliente lo hace hasta que llega a su puerta?"
             <div class="attr">Apertura · 2 min</div>
@@ -256,7 +270,7 @@
         </div>
 
         <!-- COL 2: Bloque B + Específico Nikkori -->
-        <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; flex-direction:column; gap:3px;">
           <div class="section-label">Bloque B — Economics</div>
 
           <div class="q-card"><div class="q-num">14</div><div class="q-text">¿Cuántos repartidores tienen? ¿Son de nómina o externos?</div></div>
@@ -277,7 +291,7 @@
         </div>
 
         <!-- COL 3: Bloque C + D -->
-        <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; flex-direction:column; gap:3px;">
           <div class="section-label">Bloque C — Dolor y Visión</div>
 
           <div class="q-card"><div class="q-num">19</div><div class="q-text"><strong>¿Cuáles son sus 2–3 retos principales</strong> en delivery hoy? ¿Cómo impactan en los resultados?</div></div>
@@ -306,7 +320,7 @@
         </div>
 
         <!-- COL 4: Speech demo + cierre + objecionario -->
-        <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; flex-direction:column; gap:3px;">
           <div class="speech-block">
             "Lo que Picker hace es conectar todos sus carriers — Rappi, Uber, flota propia — en un solo panel. Cada pedido va al carrier más rápido y barato según la zona. Sin cambiar cómo trabajan hoy, solo agregando inteligencia encima."
             <div class="attr">Speech de valor · Usar después de escuchar el pain</div>
